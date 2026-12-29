@@ -5,9 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101719">
   <meta name="description" content="刹车大师：等车速达到 100，控制刹车力度，挑战你的最快刹停纪录。">
+  <meta property="og:title" content="REDLINE · 刹车大师">
+  <meta property="og:description" content="从 100 km/h 刹停到 0，你能比好友更快吗？">
+  <meta property="og:image" content="https://bufan1024.github.io/redline-brake-game/assets/preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <title>REDLINE · 刹车大师</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=challenge">
 </head>
 <body>
   <main class="game-shell" id="game" data-phase="idle" tabindex="-1">
@@ -33,7 +37,8 @@
     <section class="intro overlay" id="intro" aria-labelledby="intro-title">
       <p class="eyebrow"><span></span> 100 → 0 <i>/</i> 刹停计时挑战</p>
       <h1 id="intro-title">快到极限，<em>停得漂亮。</em></h1>
-      <p class="intro-copy">从 100 km/h 到静止。你的反应，决定你的成绩。</p>
+      <p class="intro-copy" id="intro-copy">从 100 km/h 到静止。你的反应，决定你的成绩。</p>
+      <p class="intro-copy" id="challenge" hidden>挑战目标 · 跑进 <strong id="challenge-time"></strong> 秒</p>
       <div class="steps"><span><b>01</b> 等车速到 100</span><span><b>02</b> 按住刹车加力</span><span><b>03</b> 松开，控制力度</span></div>
       <button class="primary-btn" id="start">开始挑战 <span>↗</span></button>
       <p class="intro-note">100 前踩下失败 <span>·</span> 1600 N 踏板断裂</p>
@@ -50,7 +55,13 @@
       <h2 id="result-title">漂亮，稳稳停住。</h2>
       <div class="result-time" id="result-time">3.820<span>s</span></div>
       <p class="result-copy" id="result-copy"></p>
-      <div class="result-actions"><button class="primary-btn" id="retry">再跑一次 <span>↗</span></button><button class="text-btn" id="result-records">查看记录</button></div>
+      <div class="result-actions">
+        <button class="primary-btn" id="retry">再跑一次 <span>↗</span></button>
+        <div class="result-links">
+          <button class="text-btn" id="share" hidden>分享成绩 ↗</button>
+          <button class="text-btn" id="result-records">查看记录</button>
+        </div>
+      </div>
     </section>
 
     <section class="dashboard" aria-label="驾驶仪表">
@@ -94,11 +105,19 @@
       </div>
     </section>
 
-    <footer class="footer"><div><span class="keycap">SPACE</span><span>按住加力，松开减力</span><i></i><span class="keycap">P</span><span>暂停</span></div><button class="text-btn" id="help-open">玩法说明 <span>?</span></button></footer>
+    <footer class="footer">
+      <div><span class="keycap">SPACE</span><span>按住加力，松开减力</span><i></i><span class="keycap">P</span><span>暂停</span></div>
+      <div><a class="text-btn" href="https://github.com/bufan1024/redline-brake-game" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看源码（新窗口）">GitHub ↗</a><button class="text-btn" id="help-open">玩法说明 <span>?</span></button></div>
+    </footer>
 
     <div class="pause-overlay" id="pause-overlay" hidden><div><p class="eyebrow">TAKE A BREATH</p><h2>休息一秒，<br>再冲极限。</h2><button class="primary-btn" id="resume">继续测试 <span>▶</span></button><button class="text-btn" id="pause-restart">重新发车</button></div></div>
     <div class="toast" id="toast" role="status" hidden></div>
   </main>
+
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <div class="dialog-header"><h2 id="share-title">复制成绩和挑战链接</h2><button class="icon-btn close-btn" id="share-close" aria-label="关闭分享">×</button></div>
+    <textarea id="share-text" aria-label="成绩和挑战链接" rows="5" readonly></textarea>
+  </dialog>
 
   <dialog class="records-dialog" id="records-dialog" aria-labelledby="records-title">
     <div class="dialog-header"><div><p class="eyebrow">YOUR PERSONAL GARAGE</p><h2 id="records-title">最快的你。</h2><p>本地 TOP 50 · 成绩保存在当前浏览器</p></div><button class="icon-btn close-btn" id="records-close" aria-label="关闭本地记录">×</button></div>
@@ -113,6 +132,6 @@
     <p class="help-keyboard"><span class="keycap">SPACE</span> 刹车 <span class="keycap">R</span> 重试 <span class="keycap">P</span> 暂停 <span class="keycap">M</span> 静音</p>
     <button class="primary-btn" id="help-done">知道了 <span>↗</span></button>
   </dialog>
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=challenge"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 import { BrakeGame } from './engine.mjs';
 import { TrackScene } from './scene.mjs';
+import { challengeTarget, scoreMs, shareScore } from './challenge.mjs';
 
 const $ = (id) => document.getElementById(id);
 const game = new BrakeGame();
@@ -24,6 +25,14 @@ let activePointerId = null;
 let keyboardHeld = false;
 let returnToRunning = false;
 let forceWarningAt = 0;
+let toastTimer;
+
+function showChallenge() {
+  const target = challengeTarget(location.hash);
+  $('intro-copy').hidden = target !== null;
+  $('challenge').hidden = target === null;
+  if (target !== null) $('challenge-time').textContent = (target / 1000).toFixed(3);
+}
 
 function setText(element, text) {
   const next = String(text);
@@ -145,6 +154,7 @@ function advanceTo(now) {
 
 function startRun() {
   audio.unlock();
+  $('toast').hidden = true;
   pointerHeld = false;
   activePointerId = null;
   keyboardHeld = false;
@@ -200,6 +210,7 @@ function completeRun(snapshot) {
   if (finishedRecorded) return;
   finishedRecorded = true;
   releaseAll();
+  $('share').hidden = snapshot.phase !== 'success';
   if (snapshot.phase === 'success') {
     const previousBest = scores[0]?.time ?? Infinity;
     const isBest = snapshot.elapsed < previousBest;
@@ -214,6 +225,12 @@ function completeRun(snapshot) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(scores)); } catch { saved = false; }
     elements['result-eyebrow'].textContent = isBest ? 'PERSONAL BEST / 新的个人纪录' : 'TEST COMPLETE / 测试完成';
     elements['result-title'].textContent = snapshot.elapsed < 4.2 ? '漂亮，稳稳停住。' : '安全刹停，继续突破。';
+    const target = challengeTarget(location.hash);
+    if (target !== null) {
+      const diff = scoreMs(record.time) - target;
+      const gap = (Math.abs(diff) / 1000).toFixed(3);
+      elements['result-title'].textContent = diff === 0 ? '和好友打平了！' : diff < 0 ? `快了 ${gap} 秒！` : `还差 ${gap} 秒。`;
+    }
     elements['result-time'].replaceChildren(document.createTextNode(snapshot.elapsed.toFixed(3)));
     const seconds = document.createElement('span');
     seconds.textContent = 's';
@@ -346,7 +363,7 @@ function renderRecords() {
 }
 
 function openDialog(id) {
-  if ($('records-dialog').open || $('help-dialog').open) return;
+  if (document.querySelector('dialog[open]')) return;
   returnToRunning = RUNNING.has(game.phase) && !game.paused;
   if (returnToRunning) pause(true);
   if (id === 'records-dialog') renderRecords();
@@ -359,6 +376,23 @@ function dialogClosed() {
 }
 
 $('start').addEventListener('click', startRun);
+$('share').addEventListener('click', async () => {
+  const snapshot = game.snapshot;
+  const feedback = await shareScore(snapshot);
+  if (!feedback || game.phase !== 'success' || game.elapsed !== snapshot.elapsed) return;
+  if (feedback.copied) {
+    $('toast').textContent = '已复制成绩和挑战链接';
+    $('toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2400);
+  } else {
+    $('share-text').value = feedback.manual;
+    openDialog('share-dialog');
+    $('share-text').focus();
+    $('share-text').select();
+  }
+});
+$('share-close').addEventListener('click', () => $('share-dialog').close());
 $('retry').addEventListener('click', startRun);
 $('restart').addEventListener('click', startRun);
 $('pause-restart').addEventListener('click', startRun);
@@ -369,7 +403,7 @@ for (const id of ['records-open', 'result-records']) $(id).addEventListener('cli
 $('help-open').addEventListener('click', () => openDialog('help-dialog'));
 $('records-close').addEventListener('click', () => $('records-dialog').close());
 for (const id of ['help-close', 'help-done']) $(id).addEventListener('click', () => $('help-dialog').close());
-for (const id of ['records-dialog', 'help-dialog']) {
+for (const id of ['records-dialog', 'help-dialog', 'share-dialog']) {
   $(id).addEventListener('close', dialogClosed);
   $(id).addEventListener('click', event => {
     const rect = $(id).getBoundingClientRect();
@@ -418,6 +452,7 @@ document.addEventListener('keyup', event => {
 window.addEventListener('blur', () => { if (RUNNING.has(game.phase)) pause(true); else releaseAll(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && RUNNING.has(game.phase)) pause(true); });
 window.addEventListener('resize', () => scene.resize());
+window.addEventListener('hashchange', showChallenge);
 
 function frame(now) {
   advanceTo(now);
@@ -427,6 +462,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 makeTicks();
+showChallenge();
 renderMute();
 render(game.snapshot);
 requestAnimationFrame(frame);

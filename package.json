@@ -5,6 +5,6 @@
   "description": "A cinematic brake-control mini-game inspired by breakbreak.app",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test engine.test.mjs"
+    "test": "node --test engine.test.mjs challenge.test.mjs"
   }
 }
