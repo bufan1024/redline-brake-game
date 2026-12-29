@@ -28,11 +28,12 @@ jobs:
           npm test
           node --check app.mjs
           node --check scene.mjs
+          node --check score-card.mjs
       - name: Prepare static website
         run: |
           mkdir -p _site/assets
-          cp index.html style.css app.mjs challenge.mjs engine.mjs scene.mjs _site/
-          cp assets/favicon.svg _site/assets/
+          cp index.html style.css app.mjs challenge.mjs engine.mjs scene.mjs score-card.mjs _site/
+          cp assets/favicon.svg assets/qrcodegen.mjs _site/assets/
           cp docs/screenshots/desktop.jpg _site/assets/preview.jpg
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

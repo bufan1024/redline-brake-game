@@ -1,6 +1,6 @@
 /** Original, self-contained scenery for the REDLINE braking challenge. */
 export class TrackScene {
-  constructor(canvas) {
+  constructor(canvas, size) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.width = 0;
@@ -8,7 +8,7 @@ export class TrackScene {
     this.dpr = 1;
     this.lastTravel = 0;
     this.grain = this.makeGrain();
-    this.resize();
+    this.resize(size);
   }
 
   makeGrain() {
@@ -29,11 +29,11 @@ export class TrackScene {
     return tile;
   }
 
-  resize() {
-    const rect = this.canvas.getBoundingClientRect();
+  resize(size) {
+    const rect = size ?? this.canvas.getBoundingClientRect();
     const width = Math.max(1, rect.width || window.innerWidth);
     const height = Math.max(1, rect.height || window.innerHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = size?.dpr ?? Math.min(window.devicePixelRatio || 1, 2);
     if (width === this.width && height === this.height && dpr === this.dpr) return;
     this.width = width;
     this.height = height;

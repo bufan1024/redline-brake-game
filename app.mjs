@@ -1,6 +1,6 @@
 import { BrakeGame } from './engine.mjs';
-import { TrackScene } from './scene.mjs';
-import { challengeTarget, scoreMs, shareScore } from './challenge.mjs';
+import { TrackScene } from './scene.mjs?v=card';
+import { challengeTarget, scoreMs, scoreCardData } from './challenge.mjs?v=card';
 
 const $ = (id) => document.getElementById(id);
 const game = new BrakeGame();
@@ -25,7 +25,6 @@ let activePointerId = null;
 let keyboardHeld = false;
 let returnToRunning = false;
 let forceWarningAt = 0;
-let toastTimer;
 
 function showChallenge() {
   const target = challengeTarget(location.hash);
@@ -154,7 +153,6 @@ function advanceTo(now) {
 
 function startRun() {
   audio.unlock();
-  $('toast').hidden = true;
   pointerHeld = false;
   activePointerId = null;
   keyboardHeld = false;
@@ -375,24 +373,71 @@ function dialogClosed() {
   returnToRunning = false;
 }
 
-$('start').addEventListener('click', startRun);
+const shareDialog = $('share-dialog');
+const card = $('share-card');
+const save = $('share-save');
+const status = $('share-status');
+const challengeLink = $('share-text');
+let currentCard;
+
 $('share').addEventListener('click', async () => {
-  const snapshot = game.snapshot;
-  const feedback = await shareScore(snapshot);
-  if (!feedback || game.phase !== 'success' || game.elapsed !== snapshot.elapsed) return;
-  if (feedback.copied) {
-    $('toast').textContent = '已复制成绩和挑战链接';
-    $('toast').hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2400);
-  } else {
-    $('share-text').value = feedback.manual;
-    openDialog('share-dialog');
-    $('share-text').focus();
-    $('share-text').select();
+  const result = scoreCardData(game.snapshot);
+  if (!result) return;
+  currentCard = result;
+  challengeLink.value = result.url;
+  status.textContent = '正在生成成绩卡…';
+  openDialog('share-dialog');
+  try {
+    const { renderScoreCard } = await import('./score-card.mjs');
+    const image = await renderScoreCard(result);
+    if (currentCard !== result) return;
+    result.image = image;
+    card.src = URL.createObjectURL(image);
+    card.alt = `刹停用时 ${result.time} 秒，反应时间 ${result.reaction} 秒，制动距离 ${result.distance} 米，峰值力度 ${result.force} 牛。扫码挑战这次成绩。`;
+    card.hidden = false;
+    save.href = card.src;
+    save.download = `REDLINE-${result.time}s.png`;
+    save.removeAttribute('aria-disabled');
+    $('share-image').disabled = false;
+    status.textContent = '好友扫码或打开链接即可挑战';
+  } catch {
+    if (currentCard === result) status.textContent = '图片生成失败，仍可复制挑战链接';
   }
 });
-$('share-close').addEventListener('click', () => $('share-dialog').close());
+$('share-image').addEventListener('click', async () => {
+  const result = currentCard;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': result.image })]);
+    if (currentCard === result) status.textContent = '图片已复制，粘贴即可分享';
+  } catch {
+    if (currentCard === result) status.textContent = '无法复制图片，请保存图片后分享';
+  }
+});
+$('share-copy').addEventListener('click', async () => {
+  const result = currentCard;
+  try {
+    await navigator.clipboard.writeText(result.url);
+    if (currentCard === result) status.textContent = '挑战链接已复制';
+  } catch {
+    if (currentCard !== result) return;
+    status.textContent = '请手动复制下方链接';
+    challengeLink.hidden = false;
+    challengeLink.focus();
+    challengeLink.select();
+  }
+});
+$('share-close').addEventListener('click', () => shareDialog.close());
+shareDialog.addEventListener('close', () => {
+  currentCard = null;
+  if (card.src) URL.revokeObjectURL(card.src);
+  card.removeAttribute('src');
+  card.hidden = challengeLink.hidden = true;
+  save.removeAttribute('href');
+  save.setAttribute('aria-disabled', 'true');
+  $('share-image').disabled = true;
+});
+
+$('start').addEventListener('click', startRun);
 $('retry').addEventListener('click', startRun);
 $('restart').addEventListener('click', startRun);
 $('pause-restart').addEventListener('click', startRun);
