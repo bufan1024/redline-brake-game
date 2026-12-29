@@ -53,7 +53,12 @@ dialog{padding:0;color:var(--paper);background:linear-gradient(135deg,#19262a,#0
 }
 #share-dialog .dialog-header {align-items:center;padding:11px 0}
 #share-title {font-size:17px;letter-spacing:.5px;margin:0}
+.share-preview {position:relative}
 #share-card {display:block;width:100%;height:auto;border-radius:7px;outline:1px solid #ffffff1c}
+/* The bottom 54 of 675 card units are the repository link. */
+#share-repo {position:absolute;inset:92% 0 0;border-radius:0 0 7px 7px}
+#share-card[hidden]+#share-repo {display:none}
+#share-repo:hover,#share-repo:focus-visible {background:#ff996f14;outline-offset:-2px}
 .share-actions {display:flex;gap:8px;margin-top:14px}
 .share-actions > * {
   display: flex;

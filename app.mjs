@@ -396,10 +396,11 @@ async function showScoreCard(result) {
   // Leave the records dialog open underneath so its scroll position and pause state survive.
   shareDialog.showModal();
   try {
-    const { renderScoreCard } = await import('./score-card.mjs');
+    const { renderScoreCard, repository } = await import('./score-card.mjs?v=star');
     const image = await renderScoreCard(result);
     if (currentCard !== result) return;
     result.image = image;
+    $('share-repo').href = 'https://' + repository;
     card.src = URL.createObjectURL(image);
     card.alt = `刹停用时 ${result.time} 秒，反应时间 ${result.reaction} 秒，制动距离 ${result.distance} 米，峰值力度 ${result.force} 牛。扫码挑战这次成绩。`;
     card.hidden = false;
