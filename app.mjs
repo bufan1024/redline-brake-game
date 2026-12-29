@@ -1,6 +1,6 @@
 import { BrakeGame } from './engine.mjs';
 import { TrackScene } from './scene.mjs?v=card';
-import { challengeTarget, scoreMs, scoreCardData } from './challenge.mjs?v=card';
+import { challengeTarget, scoreMs, scoreCardData, recordCardData } from './challenge.mjs?v=records';
 
 const $ = (id) => document.getElementById(id);
 const game = new BrakeGame();
@@ -352,11 +352,17 @@ function renderRecords() {
     const rank = document.createElement('span'); rank.className = 'record-rank'; rank.textContent = String(index + 1).padStart(2, '0');
     const date = document.createElement('span'); date.className = 'record-date';
     date.textContent = new Date(score.date).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-    const details = document.createElement('small'); details.textContent = `反应 ${score.reaction.toFixed(3)} s · ${score.distance.toFixed(1)} m`;
+    const details = document.createElement('small'); details.textContent = `反应 ${score.reaction.toFixed(3)}s · ${score.distance.toFixed(1)}m`;
     date.append(details);
     const time = document.createElement('span'); time.className = 'record-score'; time.textContent = score.time.toFixed(3);
     const unit = document.createElement('small'); unit.textContent = 's'; time.append(unit);
-    row.append(rank, date, time); list.append(row);
+    const share = document.createElement('button');
+    share.className = 'record-share';
+    share.textContent = '分享';
+    share.setAttribute('aria-label', `分享第 ${index + 1} 名的成绩卡，${score.time.toFixed(3)} 秒`);
+    share.setAttribute('aria-haspopup', 'dialog');
+    share.addEventListener('click', () => showScoreCard(recordCardData(score)));
+    row.append(rank, date, time, share); list.append(row);
   });
 }
 
@@ -380,13 +386,15 @@ const status = $('share-status');
 const challengeLink = $('share-text');
 let currentCard;
 
-$('share').addEventListener('click', async () => {
-  const result = scoreCardData(game.snapshot);
-  if (!result) return;
+$('share').addEventListener('click', () => showScoreCard(scoreCardData(game.snapshot)));
+
+async function showScoreCard(result) {
+  if (!result || shareDialog.open) return;
   currentCard = result;
   challengeLink.value = result.url;
   status.textContent = '正在生成成绩卡…';
-  openDialog('share-dialog');
+  // Leave the records dialog open underneath so its scroll position and pause state survive.
+  shareDialog.showModal();
   try {
     const { renderScoreCard } = await import('./score-card.mjs');
     const image = await renderScoreCard(result);
@@ -403,7 +411,8 @@ $('share').addEventListener('click', async () => {
   } catch {
     if (currentCard === result) status.textContent = '图片生成失败，仍可复制挑战链接';
   }
-});
+}
+
 $('share-image').addEventListener('click', async () => {
   const result = currentCard;
   try {
@@ -449,7 +458,7 @@ $('help-open').addEventListener('click', () => openDialog('help-dialog'));
 $('records-close').addEventListener('click', () => $('records-dialog').close());
 for (const id of ['help-close', 'help-done']) $(id).addEventListener('click', () => $('help-dialog').close());
 for (const id of ['records-dialog', 'help-dialog', 'share-dialog']) {
-  $(id).addEventListener('close', dialogClosed);
+  if (id !== 'share-dialog') $(id).addEventListener('close', dialogClosed);
   $(id).addEventListener('click', event => {
     const rect = $(id).getBoundingClientRect();
     if (event.target === $(id) && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) $(id).close();
@@ -510,4 +519,5 @@ makeTicks();
 showChallenge();
 renderMute();
 render(game.snapshot);
+if (new URLSearchParams(location.search).has('records')) openDialog('records-dialog');
 requestAnimationFrame(frame);

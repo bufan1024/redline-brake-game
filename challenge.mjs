@@ -13,11 +13,15 @@ export function scoreMs(seconds) {
 
 export function scoreCardData({ phase, elapsed, reaction, distance, peakForce }) {
   if (phase !== 'success') return null;
+  return recordCardData({ time: elapsed, reaction, distance, peakForce });
+}
+
+export function recordCardData({ time, reaction, distance, peakForce }) {
   return {
-    time: elapsed.toFixed(3),
+    time: time.toFixed(3),
     reaction: reaction.toFixed(3),
     distance: distance.toFixed(1),
     force: Math.round(peakForce),
-    url: `${GAME_URL}#t=${scoreMs(elapsed)}`,
+    url: `${GAME_URL}#t=${scoreMs(time)}`,
   };
 }

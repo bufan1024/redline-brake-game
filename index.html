@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>REDLINE · 刹车大师</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=card">
+  <link rel="stylesheet" href="./style.css?v=records">
 </head>
 <body>
   <main class="game-shell" id="game" data-phase="idle" tabindex="-1">
@@ -137,8 +137,13 @@
   </dialog>
 
   <dialog class="records-dialog" id="records-dialog" aria-labelledby="records-title">
-    <div class="dialog-header"><div><p class="eyebrow">YOUR PERSONAL GARAGE</p><h2 id="records-title">最快的你。</h2><p>本地 TOP 50 · 成绩保存在当前浏览器</p></div><button class="icon-btn close-btn" id="records-close" aria-label="关闭本地记录">×</button></div>
-    <div class="record-columns"><span>排名</span><span>测试时间</span><span>刹停成绩</span></div>
+    <div class="dialog-header">
+      <div><p class="eyebrow">YOUR PERSONAL GARAGE</p><h2 id="records-title">最快的你。</h2><p>本地 TOP 50 · 成绩保存在当前浏览器</p></div>
+      <button class="icon-btn close-btn" id="records-close" aria-label="关闭本地记录">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="record-columns"><span>排名</span><span>测试时间</span><span>刹停成绩</span><span>成绩卡</span></div>
     <ol id="records-list" class="records-list"></ol>
     <p class="records-footnote">每一次更快，都值得被记住。</p>
   </dialog>
@@ -149,6 +154,6 @@
     <p class="help-keyboard"><span class="keycap">SPACE</span> 刹车 <span class="keycap">R</span> 重试 <span class="keycap">P</span> 暂停 <span class="keycap">M</span> 静音</p>
     <button class="primary-btn" id="help-done">知道了 <span>↗</span></button>
   </dialog>
-  <script type="module" src="./app.mjs?v=card"></script>
+  <script type="module" src="./app.mjs?v=records"></script>
 </body>
 </html>

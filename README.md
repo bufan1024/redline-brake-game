@@ -36,7 +36,9 @@ npm start
 - 控制力度在 1600 N 以下，尽快刹停到 0。总成绩包含反应时间。
 - `R` 重试，`P` / `Esc` 暂停，`M` 切换声音。切换窗口自动暂停。
 
-成功成绩保存在当前浏览器的 localStorage，显示本地 TOP 50 和个人最佳。成绩卡和二维码在浏览器内生成，二维码使用 [Nayuki 的 QR Code 生成器](https://www.nayuki.io/page/qr-code-generator-library)（[MIT 许可](assets/qrcodegen.mjs)）。链接只携带本次用时，作为挑战目标，不写入对方的记录。
+成功成绩保存在当前浏览器的 localStorage，显示本地 TOP 50 和个人最佳。在[本地记录](https://bufan1024.github.io/redline-brake-game/?records=1)里点任意一行的「分享」，就能取出那次的成绩卡。关闭卡片即可回到原来的位置。
+
+成绩卡和二维码在浏览器内生成，二维码使用 [Nayuki 的 QR Code 生成器](https://www.nayuki.io/page/qr-code-generator-library)（[MIT 许可](assets/qrcodegen.mjs)）。挑战链接只携带所选成绩的用时，不写入对方的记录。
 
 ## 验证
 
